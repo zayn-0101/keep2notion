@@ -1,6 +1,8 @@
-name: keep sync (manual workouts only)
+name: keep sync (workouts only)
 
 on:
+  schedule:
+    - cron: '0 0 * * *' # 08:00 Asia/Shanghai
   workflow_dispatch:
     inputs:
       since:
@@ -52,7 +54,7 @@ jobs:
           KEEP_MOBILE: ${{ secrets.KEEP_MOBILE }}
           KEEP_PASSWORD: ${{ secrets.KEEP_PASSWORD }}
           COUNTRY_CODE: ${{ secrets.COUNTRY_CODE }}
-          WORKOUTS_SINCE: ${{ inputs.since }}
-          WORKOUTS_MODE: ${{ inputs.mode }}
+          WORKOUTS_SINCE: ${{ github.event_name == 'schedule' && '2026-11-07' || inputs.since }}
+          WORKOUTS_MODE: ${{ github.event_name == 'schedule' && 'apply' || inputs.mode }}
           PYTHON_DOTENV_DISABLED: '1'
         run: python -m keep2notion.workouts_only
